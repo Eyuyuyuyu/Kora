@@ -1,9 +1,15 @@
 #!/bin/sh
 set -eu
 case "${1:-}" in
-  director|pm|designer|architect|coder) role=$1; shift ;;
-  *) echo '在项目根目录使用 kora <director|pm|designer|architect|coder> [请求]' >&2; exit 2 ;;
+  director|morgan|Morgan) role=director ;;
+  pm|clara|Clara) role=pm ;;
+  designer|ivy|Ivy) role=designer ;;
+  architect|theo|Theo) role=architect ;;
+  coder|max|Max) role=coder ;;
+  tester|vera|Vera) role=tester ;;
+  *) echo '在项目根目录使用 kora <morgan|clara|ivy|theo|max|vera 或原职位名> [请求]' >&2; exit 2 ;;
 esac
+shift
 prompt="$*"
 if [ -z "$prompt" ]; then
   prompt="只加载角色，简短说明可接的工作，等待我的请求。不要修改文件。"

@@ -7,7 +7,7 @@ import re
 
 parser = argparse.ArgumentParser(description="在当前项目新建一条任务")
 parser.add_argument("title")
-parser.add_argument("role", choices=["director", "pm", "designer", "architect", "coder"])
+parser.add_argument("role", choices=["director", "pm", "designer", "architect", "coder", "tester"])
 args = parser.parse_args()
 title = " ".join(args.title.split())
 if not title:
