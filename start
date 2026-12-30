@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+case "${1:-}" in
+  director|pm|designer|architect|coder) role=$1; shift ;;
+  *) echo '在项目根目录使用 kora <director|pm|designer|architect|coder> [请求]' >&2; exit 2 ;;
+esac
+prompt="$*"
+if [ -z "$prompt" ]; then
+  prompt="只加载角色，简短说明可接的工作，等待我的请求。不要修改文件。"
+fi
+exec codex --no-daemon --disable memories --disable external_agent_memory_import \
+  -c memories.use_memories=false -c memories.generate_memories=false \
+  -C "$(pwd -P)" "\$dev-$role $prompt"

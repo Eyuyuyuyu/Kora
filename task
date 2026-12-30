@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Run from the target project root. Only create new task files."""
+import argparse
+from datetime import date
+from pathlib import Path
+import re
+
+parser = argparse.ArgumentParser(description="在当前项目新建一条任务")
+parser.add_argument("title")
+parser.add_argument("role", choices=["director", "pm", "designer", "architect", "coder"])
+args = parser.parse_args()
+title = " ".join(args.title.split())
+if not title:
+    parser.error("请填写任务标题")
+root = Path.cwd().resolve()
+folder = root / "tasks"
+if root in (Path.home(), Path(root.anchor)) or root.is_relative_to(Path.home() / ".agents" / "skills"):
+    parser.error("请在目标项目根目录运行")
+if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
+    parser.error("tasks 必须是本项目的真实目录")
+folder.mkdir(exist_ok=True)
+today = date.today().isoformat()
+slug = re.sub(r"[^\w-]+", "-", title).strip("-")[:48] or "task"
+for i in range(1, 1001):
+    suffix = "" if i == 1 else f"-{i}"
+    path = folder / f"{today}-{slug}{suffix}.md"
+    try:
+        with path.open("x", encoding="utf-8") as f:
+            f.write(f"# {title}\n\n## 请求\n\n{title}\n\n## 验收条件\n\n- [ ] 待补充\n\n"
+                    f"## 时间线\n\n- {today} · {args.role} · 已接手\n")
+    except FileExistsError:
+        continue
+    print(path.relative_to(root))
+    break
+else:
+    parser.error("重名过多，请检查是否已有相同任务")
